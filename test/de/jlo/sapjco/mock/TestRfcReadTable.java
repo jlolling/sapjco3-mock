@@ -34,7 +34,7 @@ public class TestRfcReadTable extends MockTestBase {
 	@Test
 	public void testReadAllRows() throws Exception {
 		List<List<String>> rows = read("T001", "BUKRS,BUTXT,LAND1");
-		assertEquals(5, rows.size());
+		assertEquals("only the rows of the logon client 100", 4, rows.size());
 		assertEquals(Arrays.asList("1000", "Muster AG", "DE"), rows.get(0));
 		assertEquals("CSV quoting with the separator", "Test; Semikolon SA", rows.get(3).get(1));
 	}
@@ -86,14 +86,26 @@ public class TestRfcReadTable extends MockTestBase {
 		assertEquals(2, read("T001", "BUKRS", "MANDT = '100' AND ( LAND1 = 'AT' OR LAND1 = 'US' )").size());
 		assertEquals(2, read("T001", "BUKRS", "MANDT = '100' AND LAND1 IN ('AT','US')").size());
 		assertEquals(2, read("T001", "BUKRS", "MANDT = '100' AND LAND1 NOT IN ('DE','FR')").size());
-		assertEquals(2, read("T001", "BUKRS", "BUTXT LIKE 'Muster%'").size());
+		assertEquals(1, read("T001", "BUKRS", "BUTXT LIKE 'Muster%'").size());
 		assertEquals(3, read("T001", "BUKRS", "NOT BUTXT LIKE 'Muster%'").size());
 		assertEquals(2, read("T001", "BUKRS", "MANDT = '100' AND BUKRS BETWEEN '2000' AND '3000'").size());
-		assertEquals(3, read("T001", "BUKRS", "MANDT = '100' AND BUKRS > '1000' AND BUKRS <> '4000' OR MANDT = '200'").size());
-		assertEquals("IS NOT NULL is always true", 5, read("T001", "BUKRS", "BUKRS IS NOT NULL").size());
+		assertEquals(3, read("T001", "BUKRS", "MANDT = '100' AND BUKRS > '1000' AND BUKRS <> '4000' OR BUKRS = '1000'").size());
+		assertEquals("IS NOT NULL is always true", 4, read("T001", "BUKRS", "BUKRS IS NOT NULL").size());
 		assertEquals("IS NULL is always false", 0, read("T001", "BUKRS", "BUKRS IS NULL").size());
 		assertEquals("quote escaping", 1, read("MAKT", "MATNR", "MAKTX = 'Klingel \"Ding-Dong\"'").size());
 		assertEquals("initial value", 1, read("MARA", "MATNR", "MATKL = ' '").size());
+	}
+
+	@Test
+	public void testClientDependentTable() throws Exception {
+		List<List<String>> rows = readTable("200", "T001", new String[] {"MANDT", "BUKRS", "BUTXT"}, null, 0, 0);
+		assertEquals("only the rows of the logon client 200", 1, rows.size());
+		assertEquals(Arrays.asList("200", "1000", "Muster AG (Test)"), rows.get(0));
+		assertEquals("other clients are not visible, even when selected in the condition", 0,
+				read("T001", "BUKRS", "MANDT = '200'").size());
+		assertEquals("no rows in client 200", 0, readTable("200", "MARA", new String[] {"MATNR"}, null, 0, 0).size());
+		assertEquals("tables without MANDT as first field are client-independent", 1,
+				readTable("200", "ZWIDE", new String[] {"ID"}, null, 0, 0).size());
 	}
 
 	@Test
