@@ -220,13 +220,23 @@ public class MockSystem {
 	}
 
 	/**
-	 * Execute the function within the mock system
+	 * Execute the function within the mock system without a logon client.
+	 * Client-dependent tables are not restricted to a client.
 	 */
 	public void execute(JCoFunction function) throws JCoException {
+		execute(function, null);
+	}
+
+	/**
+	 * Execute the function within the mock system
+	 * @param client the logon client (jco.client.client). Like in SAP, client-dependent tables
+	 *   (first field MANDT) only return the rows of this client. Null means no restriction.
+	 */
+	public void execute(JCoFunction function, String client) throws JCoException {
 		Config c = getConfig();
 		sleep(c.executeDelayMillis);
 		if (FUNCTION_RFC_READ_TABLE.equals(function.getName())) {
-			new RfcReadTable(c).execute(function);
+			new RfcReadTable(c, trim(client)).execute(function);
 		} else if (FUNCTION_RFC_PING.equals(function.getName()) == false) {
 			throw new JCoException(JCoException.JCO_ERROR_FUNCTION_NOT_FOUND, "JCO_ERROR_FUNCTION_NOT_FOUND", "Function " + function.getName() + " not found");
 		}

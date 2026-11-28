@@ -18,6 +18,8 @@ It does **not** implement the RFC network protocol; it replaces the JCo API clas
   * `OPTIONS`: the lines are joined to the WHERE condition. Each line is cut after 72 characters, like the CHAR72 field in SAP.
     Supported: `=` `EQ` `<>` `NE` `<` `LT` `>` `GT` `<=` `LE` `>=` `GE`, `[NOT] LIKE` (`%`, `_`), `[NOT] IN (...)`, `[NOT] BETWEEN ... AND ...`, `IS [NOT] NULL`, `AND`, `OR`, `NOT`, parentheses.
     Fields of a numeric type (I, P, F) are compared by value, all others as text without trailing spaces.
+  * Clients: like in SAP, a table whose first field is `MANDT` is client-dependent and returns only the rows of the logon client (`jco.client.client`), independent of the condition.
+    Tables without `MANDT` as first field are client-independent.
   * `DATA-WA`: values are padded to the field length, like in SAP
   * ABAP exceptions (`AbapException`): `TABLE_NOT_AVAILABLE`, `FIELD_NOT_VALID`, `OPTION_NOT_VALID`, `DATA_BUFFER_EXCEEDED` (more than 512 characters per line)
 * **Simulated delays and errors** per table, e.g. to test keep-alive handling or a short dump

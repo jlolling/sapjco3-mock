@@ -18,6 +18,8 @@ import com.sap.conn.jco.JCoTable;
  * <li>Import: QUERY_TABLE, DELIMITER (only the first char is used, like the CHAR1 parameter), NO_DATA, ROWSKIPS, ROWCOUNT</li>
  * <li>Tables: OPTIONS (TEXT, CHAR72 - longer lines are truncated like in SAP), FIELDS (FIELDNAME, OFFSET, LENGTH, TYPE, FIELDTEXT), DATA (WA, CHAR512)</li>
  * <li>ABAP exceptions: TABLE_NOT_AVAILABLE, FIELD_NOT_VALID, OPTION_NOT_VALID, DATA_BUFFER_EXCEEDED, NOT_AUTHORIZED, TABLE_WITHOUT_DATA</li>
+ * <li>Client handling like in SAP: a table is client-dependent if its first field is MANDT.
+ * Then only the rows of the logon client are visible, independent of the WHERE condition.</li>
  * </ul>
  * Per table simulation settings in the config file:
  * <ul>
@@ -31,10 +33,21 @@ public class RfcReadTable {
 	public static final int MAX_OPTION_LENGTH = 72;
 	private static final List<String> ABAP_EXCEPTIONS = Arrays.asList("TABLE_NOT_AVAILABLE", "TABLE_WITHOUT_DATA", "OPTION_NOT_VALID", "FIELD_NOT_VALID", "NOT_AUTHORIZED", "DATA_BUFFER_EXCEEDED");
 
+	public static final String CLIENT_FIELD = "MANDT";
+
 	private final MockSystem.Config config;
+	private final String client;
 
 	RfcReadTable(MockSystem.Config config) {
+		this(config, null);
+	}
+
+	/**
+	 * @param client the logon client, null means client-dependent tables are not restricted
+	 */
+	RfcReadTable(MockSystem.Config config, String client) {
 		this.config = config;
+		this.client = client;
 	}
 
 	public void execute(JCoFunction function) throws JCoException {
@@ -111,8 +124,12 @@ public class RfcReadTable {
 		if (noData) {
 			return;
 		}
+		boolean clientDependent = client != null && isClientDependent(table);
 		int matched = 0;
 		for (Map<String, String> row : table.getRows()) {
+			if (clientDependent && client.equals(MockSystem.trim(row.get(CLIENT_FIELD))) == false) {
+				continue; // rows of other clients are not visible, like in SAP
+			}
 			if (condition.eval(row) == false) {
 				continue;
 			}
@@ -137,6 +154,11 @@ public class RfcReadTable {
 		if (data.isEmpty() == false) {
 			data.firstRow();
 		}
+	}
+
+	private static boolean isClientDependent(MockTable table) {
+		List<MockTable.Field> fields = table.getFields();
+		return fields.isEmpty() == false && CLIENT_FIELD.equals(fields.get(0).name);
 	}
 
 	private MockTable loadTable(String tableName) throws JCoException {

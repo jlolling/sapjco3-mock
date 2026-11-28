@@ -34,7 +34,7 @@ public class JCoFunction {
 		}
 		MockSystem system = MockSystem.getInstance();
 		system.logon(dest.getProperties());
-		system.execute(this);
+		system.execute(this, dest.getProperties().getProperty("jco.client.client"));
 	}
 
 	public String getName() {

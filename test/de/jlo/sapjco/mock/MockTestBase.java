@@ -49,11 +49,15 @@ public abstract class MockTestBase {
 	}
 
 	static Properties messageServer(String password) {
+		return messageServer("100", password);
+	}
+
+	static Properties messageServer(String client, String password) {
 		Properties p = new Properties();
 		p.setProperty("jco.client.mshost", "sapms.mock.local");
 		p.setProperty("jco.client.r3name", "MCK");
 		p.setProperty("jco.client.group", "PUBLIC");
-		p.setProperty("jco.client.client", "100");
+		p.setProperty("jco.client.client", client);
 		p.setProperty("jco.client.user", "testuser");
 		p.setProperty("jco.client.passwd", password);
 		p.setProperty("jco.client.lang", "DE");
@@ -70,7 +74,14 @@ public abstract class MockTestBase {
 	 * Runs RFC_READ_TABLE and returns the rows split by the delimiter and trimmed (like the proxy does)
 	 */
 	static List<List<String>> readTable(String table, String[] fields, String[] options, int rowSkips, int rowCount) throws Exception {
-		JCoDestination dest = destination(messageServer("Test1234!"));
+		return readTable("100", table, fields, options, rowSkips, rowCount);
+	}
+
+	/**
+	 * Runs RFC_READ_TABLE with a logon to the given client
+	 */
+	static List<List<String>> readTable(String client, String table, String[] fields, String[] options, int rowSkips, int rowCount) throws Exception {
+		JCoDestination dest = destination(messageServer(client, "Test1234!"));
 		JCoFunction function = dest.getRepository().getFunctionTemplate("RFC_READ_TABLE").getFunction();
 		JCoParameterList tables = function.getTableParameterList();
 		if (options != null) {
