@@ -2,3 +2,4 @@
 /target/
 /sapjco3.jar
 .DS_Store
+/logs/
