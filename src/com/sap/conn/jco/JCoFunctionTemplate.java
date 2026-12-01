@@ -1,15 +1,11 @@
 package com.sap.conn.jco;
 
-public class JCoFunctionTemplate {
-	
-	private String name;
-	
-	public JCoFunctionTemplate(String name) {
-		this.name = name;
-	}
-	
-	public JCoFunction getFunction() {
-		return new JCoFunction(name);
-	}
+/**
+ * Mock of the JCo function template. Like in the real JCo this is an interface,
+ * the mock implementation is com.sap.conn.jco.rt.DefaultFunctionTemplate.
+ */
+public interface JCoFunctionTemplate {
+
+	JCoFunction getFunction();
 
 }

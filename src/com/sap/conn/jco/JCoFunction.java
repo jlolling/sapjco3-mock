@@ -1,44 +1,22 @@
 package com.sap.conn.jco;
 
-import de.jlo.sapjco.mock.MockSystem;
+/**
+ * Mock of the JCo function. Like in the real JCo this is an interface,
+ * the mock implementation is com.sap.conn.jco.rt.DefaultFunction.
+ */
+public interface JCoFunction {
 
-public class JCoFunction {
+	JCoParameterList getImportParameterList();
 
-	private final String name;
-	private final JCoParameterList importParameterList = new JCoParameterList();
-	private final JCoParameterList exportParameterList = new JCoParameterList();
-	private final JCoParameterList tableParameterList = new JCoParameterList();
+	JCoParameterList getExportParameterList();
 
-	public JCoFunction(String name) {
-		this.name = name;
-	}
-
-	public JCoParameterList getImportParameterList() {
-		return importParameterList;
-	}
-
-	public JCoParameterList getExportParameterList() {
-		return exportParameterList;
-	}
-
-	public JCoParameterList getTableParameterList() {
-		return tableParameterList;
-	}
+	JCoParameterList getTableParameterList();
 
 	/**
 	 * Logon and execute the function within the mock system
 	 */
-	public void execute(JCoDestination dest) throws JCoException {
-		if (dest == null) {
-			throw new IllegalArgumentException("Destination cannot be null");
-		}
-		MockSystem system = MockSystem.getInstance();
-		system.logon(dest.getProperties());
-		system.execute(this, dest.getProperties().getProperty("jco.client.client"));
-	}
+	void execute(JCoDestination dest) throws JCoException;
 
-	public String getName() {
-		return name;
-	}
+	String getName();
 
 }

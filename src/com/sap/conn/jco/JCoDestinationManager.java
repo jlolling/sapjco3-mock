@@ -28,7 +28,7 @@ public class JCoDestinationManager {
 		if (props == null) {
 			throw new JCoException(JCoException.JCO_ERROR_RESOURCE, "JCO_ERROR_RESOURCE", "Destination " + name + " does not exist");
 		}
-		return new JCoDestination(name, props);
+		return new com.sap.conn.jco.rt.DefaultDestination(name, props);
 	}
 
 }
