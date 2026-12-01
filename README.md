@@ -62,7 +62,7 @@ Build the mock (`mvn package`) and use `target/sapjco3-mock-<version>.jar` as `s
 
 ```
 cp target/sapjco3-mock-0.2.jar <proxy dir>/sapjco3.jar
-java -Dsapjco.mock.config=example/sapjco-mock.properties -jar saprfcproxyserver-3.0.jar
+java -Dsapjco.mock.config=example/sapjco-mock.properties -jar saprfcproxyserver-4.0.jar
 ```
 
 Example request (the example config contains this user):
