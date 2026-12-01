@@ -1,22 +1,13 @@
 package com.sap.conn.jco;
 
-import java.util.List;
+/**
+ * Mock of the JCo parameter field iterator. Like in the real JCo this is an interface,
+ * the mock implementation is com.sap.conn.jco.rt.DefaultParameterFieldIterator.
+ */
+public interface JCoParameterFieldIterator {
 
-public class JCoParameterFieldIterator {
-	
-	private List<JCoField> parameters = null;
-	private int index = 0;
-	
-	public JCoParameterFieldIterator(List<JCoField> list) {
-		this.parameters = list;
-	}
-	
-	public boolean hasNextField() {
-		return index < parameters.size();
-	}
-	
-	public JCoField nextField() {
-		return parameters.get(index++);
-	}
+	boolean hasNextField();
+
+	JCoField nextField();
 
 }

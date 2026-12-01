@@ -1,14 +1,15 @@
 package com.sap.conn.jco;
 
-public class JCoContext {
-	
+public final class JCoContext {
+
+	private JCoContext() {}
+
 	public static void begin(JCoDestination dest) {
-		
+
 	}
-	
-	public static void end(JCoDestination dest) {
-		
+
+	public static void end(JCoDestination dest) throws JCoException {
+
 	}
-	
 
 }

@@ -56,12 +56,20 @@ MANDT:3:C:Client;BUKRS:4:C:Company Code;BUTXT:25:C:Name of Company Code
 100;1000;Muster AG
 ```
 
+## Binary compatibility with the real JCo
+
+Like in the real SAP JCo 3, `JCoDestination`, `JCoRepository`, `JCoFunctionTemplate`, `JCoFunction`, `JCoRecord`,
+`JCoParameterList`, `JCoTable`, `JCoField`, `JCoParameterFieldIterator` and `ext.DestinationDataEventListener` are interfaces.
+The mock implementations are in `com.sap.conn.jco.rt`. Code compiled against the mock therefore also runs with the real `sapjco3.jar`
+(up to version 0.2 these types were classes, which caused `IncompatibleClassChangeError: Found interface ..., but class was expected`
+with the real JCo). Use only the interfaces in your code, never the classes in `com.sap.conn.jco.rt`.
+
 ## Usage with the SAPRFCProxyServer
 
 Build the mock (`mvn package`) and use `target/sapjco3-mock-<version>.jar` as `sapjco3.jar` next to the proxy jar (or as `sapjco3Path` for the build):
 
 ```
-cp target/sapjco3-mock-0.2.jar <proxy dir>/sapjco3.jar
+cp target/sapjco3-mock-0.3.jar <proxy dir>/sapjco3.jar
 java -Dsapjco.mock.config=example/sapjco-mock.properties -jar saprfcproxyserver-4.0.jar
 ```
 

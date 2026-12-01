@@ -1,5 +1,12 @@
 package com.sap.conn.jco.ext;
 
-public class DestinationDataEventListener {
+/**
+ * Like in the real JCo this is an interface.
+ */
+public interface DestinationDataEventListener {
+
+	void deleted(String destinationName);
+
+	void updated(String destinationName);
 
 }
