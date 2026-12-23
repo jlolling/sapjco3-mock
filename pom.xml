@@ -3,6 +3,13 @@
   <groupId>com.github.jlolling</groupId>
   <artifactId>sapjco3-mock</artifactId>
   <version>0.3</version>
+  <licenses>
+    <license>
+      <name>The Apache Software License, Version 2.0</name>
+      <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
   <dependencies>
     <dependency>
       <groupId>junit</groupId>
